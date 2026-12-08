@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<title>ตารางแพทย์ออกตรวจ · Kids Care Premium Clinic</title>
+<meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --gold:#b8892f; --gold-soft:#f6ecd4; --gold-line:#e6d3a3;
+    --blue:#dcecfb; --blue-ink:#2f5d8a; --pink:#fbe3ec; --pink-ink:#9a3d63;
+    --ink:#3a3226; --muted:#8a7f6e; --bg:#fdfaf3; --card:#fff;
+    --red:#c0392b; --red-soft:#fdecea; --orange:#b4630f; --orange-soft:#fff1de;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'Sarabun',system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:15px}
+  header{background:linear-gradient(180deg,#fbf3df,#fdfaf3);border-bottom:2px solid var(--gold-line);padding:16px 16px 12px;text-align:center}
+  header h1{margin:0;font-size:22px;color:var(--gold);letter-spacing:.3px}
+  header .sub{color:var(--muted);font-size:13px;margin-top:2px}
+  .bar{position:sticky;top:0;z-index:5;background:rgba(253,250,243,.96);backdrop-filter:blur(4px);border-bottom:1px solid var(--gold-line);padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center}
+  button,select{font-family:inherit;font-size:14px;border:1px solid var(--gold-line);background:#fff;color:var(--ink);border-radius:999px;padding:7px 14px;cursor:pointer}
+  button:hover,select:hover{border-color:var(--gold)}
+  button.primary{background:var(--gold);border-color:var(--gold);color:#fff}
+  .range{font-weight:600;min-width:170px;text-align:center}
+  .legend{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;padding:10px 12px 0;font-size:12.5px;color:var(--muted)}
+  .legend span{display:inline-flex;align-items:center;gap:5px}
+  .dot{width:10px;height:10px;border-radius:3px;display:inline-block}
+  main{max-width:1280px;margin:0 auto;padding:12px}
+  .week{margin-bottom:18px}
+  .week h2{font-size:14px;color:var(--muted);font-weight:600;margin:6px 4px 8px}
+  .grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+  .day{background:var(--card);border:1px solid var(--gold-line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+  .day.today{box-shadow:0 0 0 2px var(--gold)}
+  .day.past{opacity:.6}
+  .dhead{background:var(--gold-soft);padding:8px 10px;display:flex;justify-content:space-between;align-items:baseline}
+  .dhead b{font-size:15px}
+  .dhead small{color:var(--muted);font-size:12px}
+  .sess{padding:8px 10px;border-top:1px solid #f1e7cf}
+  .sess:first-of-type{border-top:0}
+  .stag{display:inline-block;font-size:12px;font-weight:600;border-radius:6px;padding:1px 8px;margin-bottom:6px}
+  .stag.am{background:var(--blue);color:var(--blue-ink)}
+  .stag.pm{background:var(--pink);color:var(--pink-ink)}
+  .item{display:flex;flex-direction:column;padding:5px 8px;border-radius:9px;margin-bottom:5px;background:#faf7f0;border:1px solid transparent}
+  .item .c{font-weight:600;font-size:14px;line-height:1.3}
+  .item .d{font-size:13px;color:var(--muted);line-height:1.3}
+  .item .st{font-size:11.5px;font-weight:600;margin-top:2px}
+  .item.off{background:var(--red-soft);border-color:#f5c6c0}
+  .item.off .c,.item.off .d{text-decoration:line-through;color:#a07b76}
+  .item.off .st{color:var(--red)}
+  .item.tbd{background:#fff;border:1px dashed #cfc5b2}
+  .item.tbd .st{color:var(--muted)}
+  .item.extra{background:#eef5fd;border-color:#cfe1f5}
+  .item.extra .st{color:var(--blue-ink)}
+  .item.unlisted{background:var(--orange-soft);border-color:#f3d3a6}
+  .item.unlisted .st{color:var(--orange)}
+  .none{color:#b9ae98;font-size:13px;padding:2px 0 4px}
+  .hol{background:#c0392b;color:#fff;font-size:12.5px;font-weight:700;padding:3px 10px}
+  .day.holiday .dhead{background:#fdecea}
+  .msg{text-align:center;color:var(--muted);padding:40px 10px}
+  .err{color:var(--red)}
+  footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 12px 24px}
+  @media (max-width:900px){
+    .grid{grid-template-columns:1fr}
+    .day.empty-filter{display:none}
+    .range{min-width:0;width:100%;order:-1}
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>ตารางแพทย์ออกตรวจ</h1>
+  <div class="sub">Kids Care Premium Clinic · เช้า 09:00–12:00 · บ่าย 13:00–16:00</div>
+</header>
+
+<div class="bar">
+  <button id="prev" aria-label="ก่อนหน้า">◀</button>
+  <button id="today" class="primary">สัปดาห์นี้</button>
+  <button id="next" aria-label="ถัดไป">▶</button>
+  <div class="range" id="rangeLabel"></div>
+  <select id="span" aria-label="ช่วงที่แสดง">
+    <option value="1">1 สัปดาห์</option>
+    <option value="4">4 สัปดาห์</option>
+  </select>
+  <select id="fDoctor" aria-label="แพทย์"><option value="">ทุกแพทย์</option></select>
+  <select id="fClinic" aria-label="คลินิก"><option value="">ทุกคลินิก</option></select>
+</div>
+
+<div class="legend">
+  <span><i class="dot" style="background:#faf7f0;border:1px solid #e6d3a3"></i>ออกตรวจ</span>
+  <span><i class="dot" style="background:#eef5fd;border:1px solid #cfe1f5"></i>นัดนอกรอบ</span>
+</div>
+
+<main id="out"><div class="msg">กำลังโหลด…</div></main>
+<footer id="foot"></footer>
+
+<script>
+  const TH_M = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+  const TH_D = {'จันทร์':'จ.','อังคาร':'อ.','พุธ':'พ.','พฤหัสบดี':'พฤ.','ศุกร์':'ศ.'};
+  const CLS = {'ออกตรวจ':'','ไม่ออกตรวจ':'off','ยังไม่ระบุวัน':'tbd','นัดนอกรอบ':'extra','มีนัด ยังไม่ลงตาราง':''};
+  let start = mondayOf(new Date());
+  let last = null;
+
+  function mondayOf(d){ const x=new Date(d.getFullYear(),d.getMonth(),d.getDate()); const k=(x.getDay()+6)%7; x.setDate(x.getDate()-k); return x; }
+  function addDays(d,n){ const x=new Date(d); x.setDate(x.getDate()+n); return x; }
+  function iso(d){ const p=n=>(n<10?'0':'')+n; return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate()); }
+  function parseIso(s){ const a=s.split('-'); return new Date(+a[0],+a[1]-1,+a[2]); }
+  function thShort(d){ return d.getDate()+' '+TH_M[d.getMonth()]+' '+String(d.getFullYear()+543).slice(2); }
+  function esc(s){ return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+  function weeks(){ return +document.getElementById('span').value; }
+
+  const API = 'https://script.google.com/macros/s/AKfycbwsM_LoklMNCJhN3VQ74AstE-2iRFr9zB8JY-mz6ECSVMU0rRJBlPtJGcajzQW3LgQdfQ/exec';
+  let seq = 0;
+  function load(){
+    const end = addDays(start, weeks()*7-3);
+    document.getElementById('rangeLabel').textContent = thShort(start)+' – '+thShort(end);
+    document.getElementById('out').innerHTML = '<div class="msg">กำลังโหลด…</div>';
+    const my = ++seq;
+    fetch(API+'?format=json&from='+iso(start)+'&to='+iso(end))
+      .then(r => { if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
+      .then(res => { if(my!==seq) return; if(res.error) throw new Error(res.error); last = res; fillFilters(res); render(); })
+      .catch(err => { if(my!==seq) return;
+        document.getElementById('out').innerHTML = '<div class="msg err">โหลดไม่สำเร็จ ('+esc(err.message||err)+')<br><button onclick="load()">ลองอีกครั้ง</button></div>'; });
+  }
+
+  function fillFilters(res){
+    [['fDoctor',res.doctors,'ทุกแพทย์'],['fClinic',res.clinics,'ทุกคลินิก']].forEach(([id,list,all])=>{
+      const el=document.getElementById(id), cur=el.value;
+      el.innerHTML='<option value="">'+all+'</option>'+list.map(x=>'<option'+(x===cur?' selected':'')+'>'+esc(x)+'</option>').join('');
+    });
+  }
+
+  function clinicKey(n){
+    let s=String(n).replace(/\s+/g,'').replace(/^คลินิก/,'').replace(/^โรค/,'');
+    if(s.includes('มณีเวช')||s.includes('ฟื้นฟู')) return 'ฟื้นฟู';
+    if(s==='ศัลยกรรมสมอง'||s==='ศัลยกรรมประสาท') return 'ศัลยกรรมประสาท';
+    if(s==='ศัลยกรรม'||s==='ศัลยกรรมทั่วไป') return 'ศัลยกรรมทั่วไป';
+    return s;
+  }
+
+  function render(){
+    if(!last) return;
+    const fd=document.getElementById('fDoctor').value, fc=document.getElementById('fClinic').value;
+    const keep = e => (!fd || e.doctor===fd) && (!fc || clinicKey(e.clinic)===clinicKey(fc));
+    const todayIso = iso(new Date());
+    const byWeek = [];
+    last.days.forEach(d=>{ const m=iso(mondayOf(parseIso(d.date))); let w=byWeek.find(x=>x.m===m); if(!w){w={m,days:[]};byWeek.push(w);} w.days.push(d); });
+
+    let html='';
+    byWeek.forEach(w=>{
+      const m=parseIso(w.m);
+      html+='<section class="week">'+(weeks()>1?'<h2>สัปดาห์ '+thShort(m)+' – '+thShort(addDays(m,4))+'</h2>':'')+'<div class="grid">';
+      w.days.forEach(d=>{
+        const dt=parseIso(d.date);
+        const am=d.sessions['เช้า'].filter(keep), pm=d.sessions['บ่าย'].filter(keep);
+        const cls=['day']; if(d.holiday) cls.push('holiday'); if(d.date===todayIso) cls.push('today'); if(d.date<todayIso) cls.push('past');
+        if((fd||fc) && !am.length && !pm.length) cls.push('empty-filter');
+        html+='<article class="'+cls.join(' ')+'"><div class="dhead"><b>'+TH_D[d.weekday]+' '+thShort(dt)+'</b><small>สัปดาห์ที่ '+d.week+'</small></div>'+(d.holiday?'<div class="hol">หยุด: '+esc(d.holiday)+'</div>':'');
+        const hs=d.holidaySessions||[];
+        html+=sess('เช้า','am',am,hs.indexOf('เช้า')>=0)+sess('บ่าย','pm',pm,hs.indexOf('บ่าย')>=0)+'</article>';
+      });
+      html+='</div></section>';
+    });
+    document.getElementById('out').innerHTML = html || '<div class="msg">ไม่มีข้อมูล</div>';
+    document.getElementById('foot').textContent = 'ข้อมูล ณ '+last.generatedAt+' · ตารางอาจเปลี่ยนแปลง กรุณาตรวจสอบกับเจ้าหน้าที่';
+  }
+
+  function sess(label, cls, items, hol){
+    let h='<div class="sess"><span class="stag '+cls+'">'+label+'</span>';
+    if(!items.length) h+='<div class="none">'+(hol?'วันหยุด':'ไม่มีคลินิก')+'</div>';
+    items.forEach(e=>{
+      const st = e.status==='นัดนอกรอบ' ? '<span class="st">นัดนอกรอบ</span>' : '';
+      const note = e.note && e.status!=='นัดนอกรอบ' ? '<span class="st" style="color:#8a7f6e">'+esc(e.note)+'</span>' : '';
+      h+='<div class="item '+(CLS[e.status]||'')+'"><span class="c">'+esc(e.clinic)+'</span><span class="d">'+esc(e.doctor)+'</span>'+st+note+'</div>';
+    });
+    return h+'</div>';
+  }
+
+  document.getElementById('prev').onclick=()=>{ start=addDays(start,-7*weeks()); load(); };
+  document.getElementById('next').onclick=()=>{ start=addDays(start, 7*weeks()); load(); };
+  document.getElementById('today').onclick=()=>{ start=mondayOf(new Date()); load(); };
+  document.getElementById('span').onchange=load;
+  function save(){ try{ localStorage.setItem('pmcView', JSON.stringify({d:fDoctor.value,c:fClinic.value,w:span.value})); }catch(e){} }
+  try{ const p=JSON.parse(localStorage.getItem('pmcView')||'{}');
+    if(p.w) span.value=p.w;
+    ['d','c'].forEach(k=>{ if(p[k]){ const el=k==='d'?fDoctor:fClinic; el.innerHTML+='<option selected>'+esc(p[k])+'</option>'; } });
+  }catch(e){}
+  document.getElementById('fDoctor').onchange=()=>{ save(); render(); };
+  document.getElementById('fClinic').onchange=()=>{ save(); render(); };
+  document.getElementById('span').addEventListener('change', save);
+  load();
+</script>
+</body>
+</html>
