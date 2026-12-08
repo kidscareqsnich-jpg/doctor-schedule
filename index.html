@@ -55,6 +55,8 @@
   .item.extra .st{color:var(--blue-ink)}
   .item.unlisted{background:var(--orange-soft);border-color:#f3d3a6}
   .item.unlisted .st{color:var(--orange)}
+  .ncount{float:right;font-size:12px;font-weight:700;background:var(--gold-soft);color:var(--gold);border-radius:999px;padding:0 8px;margin-left:6px}
+  .dtotal{color:var(--gold);font-weight:700}
   .none{color:#b9ae98;font-size:13px;padding:2px 0 4px}
   .hol{background:#c0392b;color:#fff;font-size:12.5px;font-weight:700;padding:3px 10px}
   .day.holiday .dhead{background:#fdecea}
@@ -156,7 +158,7 @@
         const am=d.sessions['เช้า'].filter(keep), pm=d.sessions['บ่าย'].filter(keep);
         const cls=['day']; if(d.holiday) cls.push('holiday'); if(d.date===todayIso) cls.push('today'); if(d.date<todayIso) cls.push('past');
         if((fd||fc) && !am.length && !pm.length) cls.push('empty-filter');
-        html+='<article class="'+cls.join(' ')+'"><div class="dhead"><b>'+TH_D[d.weekday]+' '+thShort(dt)+'</b><small>สัปดาห์ที่ '+d.week+'</small></div>'+(d.holiday?'<div class="hol">หยุด: '+esc(d.holiday)+'</div>':'');
+        html+='<article class="'+cls.join(' ')+'"><div class="dhead"><b>'+TH_D[d.weekday]+' '+thShort(dt)+'</b><small>'+(()=>{ const t=am.concat(pm).reduce((a,e)=>a+(e.count||0),0); return t?'<span class="dtotal">'+t+' นัด</span> · ':''; })()+'สัปดาห์ที่ '+d.week+'</small></div>'+(d.holiday?'<div class="hol">หยุด: '+esc(d.holiday)+'</div>':'');
         const hs=d.holidaySessions||[];
         html+=sess('เช้า','am',am,hs.indexOf('เช้า')>=0)+sess('บ่าย','pm',pm,hs.indexOf('บ่าย')>=0)+'</article>';
       });
@@ -172,7 +174,8 @@
     items.forEach(e=>{
       const st = e.status==='นัดนอกรอบ' ? '<span class="st">นัดนอกรอบ</span>' : '';
       const note = e.note && e.status!=='นัดนอกรอบ' ? '<span class="st" style="color:#8a7f6e">'+esc(e.note)+'</span>' : '';
-      h+='<div class="item '+(CLS[e.status]||'')+'"><span class="c">'+esc(e.clinic)+'</span><span class="d">'+esc(e.doctor)+'</span>'+st+note+'</div>';
+      const cnt=e.count?'<span class="ncount">'+e.count+' นัด</span>':'';
+      h+='<div class="item '+(CLS[e.status]||'')+'"><span class="c">'+esc(e.clinic)+cnt+'</span><span class="d">'+esc(e.doctor)+'</span>'+st+note+'</div>';
     });
     return h+'</div>';
   }
