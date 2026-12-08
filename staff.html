@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<title>PMC ตารางแพทย์ (เจ้าหน้าที่)</title>
+<meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --gold:#b8892f; --gold-soft:#f6ecd4; --gold-line:#e6d3a3;
+    --blue:#dcecfb; --blue-ink:#2f5d8a; --pink:#fbe3ec; --pink-ink:#9a3d63;
+    --ink:#3a3226; --muted:#8a7f6e; --bg:#fdfaf3;
+    --red:#c0392b; --red-soft:#fdecea; --orange:#b4630f; --orange-soft:#fff1de;
+    --green:#2e7d4f; --green-soft:#e6f4ea;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'Sarabun',system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:15px}
+  header{background:linear-gradient(180deg,#fbf3df,#fdfaf3);border-bottom:2px solid var(--gold-line);padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+  header h1{margin:0;font-size:20px;color:var(--gold)}
+  header .who{font-size:13px;color:var(--muted)}
+  main{max-width:900px;margin:0 auto;padding:12px}
+  button,select,input,textarea{font-family:inherit;font-size:15px}
+  button{border:1px solid var(--gold-line);background:#fff;color:var(--ink);border-radius:999px;padding:7px 14px;cursor:pointer}
+  button:disabled{opacity:.5;cursor:default}
+  button.primary{background:var(--gold);border-color:var(--gold);color:#fff;font-weight:600}
+  button.small{font-size:13px;padding:4px 10px}
+  button.ok{background:var(--green-soft);border-color:#b7dcc4;color:var(--green)}
+  button.warn{background:var(--orange-soft);border-color:#f3d3a6;color:var(--orange)}
+  button.link{border:0;background:none;color:var(--muted);text-decoration:underline;padding:2px 4px;font-size:13px}
+  button.danger{border-color:#f5c6c0;color:var(--red);background:#fff}
+  .card{background:#fff;border:1px solid var(--gold-line);border-radius:14px;margin-bottom:12px;overflow:hidden}
+  .card.urgent{border-color:#e9a59c;box-shadow:0 0 0 1px #e9a59c}
+  .chead{padding:10px 12px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;justify-content:space-between;background:var(--gold-soft)}
+  .card.urgent .chead{background:var(--red-soft)}
+  .card.pending .chead{background:var(--orange-soft)}
+  .card.done .chead{background:var(--green-soft)}
+  .chead b{font-size:16px}
+  .badge{font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px;white-space:nowrap}
+  .b-red{background:var(--red);color:#fff}
+  .b-orange{background:#f0b45e;color:#4a2c00}
+  .b-green{background:var(--green);color:#fff}
+  .steps{padding:8px 12px;display:grid;gap:6px}
+  .step{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:14px}
+  .step .lbl{min-width:84px;font-weight:600}
+  .done-txt{color:var(--green)}
+  .todo-txt{color:var(--red);font-weight:600}
+  .muted{color:var(--muted);font-size:13px}
+  .pts{border-top:1px solid #f1e7cf}
+  .pt{display:grid;grid-template-columns:56px 1fr auto;gap:4px 10px;padding:8px 12px;border-bottom:1px solid #f6efdf;align-items:center}
+  .pt:last-child{border-bottom:0}
+  .pt.moved{background:#f6fbf7}
+  .pt.nocontact{background:#fff8ef}
+  .pt .t{font-weight:700}
+  .pt .n{line-height:1.35}
+  .pt .n a{color:var(--blue-ink)}
+  .pt .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+  .tag{display:inline-block;font-size:11.5px;border-radius:6px;padding:0 6px;margin-left:4px}
+  .tag.late{background:var(--red);color:#fff}
+  .tag.sheet{background:#eee8da;color:var(--muted)}
+  .banner{border-radius:12px;padding:10px 12px;margin-bottom:12px;font-weight:600}
+  .banner.red{background:var(--red-soft);color:var(--red);border:1px solid #f5c6c0}
+  .banner.ok{background:var(--green-soft);color:var(--green);border:1px solid #b7dcc4}
+  details.form{background:#fff;border:1px solid var(--gold-line);border-radius:14px;margin-bottom:14px}
+  details.form summary{padding:12px;font-weight:700;cursor:pointer;color:var(--gold)}
+  .fbody{padding:0 12px 12px;display:grid;gap:10px}
+  .fbody label.h{font-weight:600;font-size:14px;display:block;margin-bottom:4px}
+  select,input[type=date],input[type=password],textarea{width:100%;border:1px solid var(--gold-line);border-radius:10px;padding:8px 10px;background:#fff}
+  .row{display:flex;gap:8px;align-items:center}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+  .chip{background:var(--blue);color:var(--blue-ink);border-radius:999px;padding:3px 6px 3px 10px;font-size:13px}
+  .chip button{border:0;background:none;padding:0 4px;color:var(--blue-ink)}
+  .seg{display:flex;gap:6px}
+  .seg label{flex:1;text-align:center;border:1px solid var(--gold-line);border-radius:10px;padding:8px;cursor:pointer}
+  .seg input{display:none}
+  .seg input:checked + span{font-weight:700;color:var(--gold)}
+  .seg label:has(input:checked){background:var(--gold-soft);border-color:var(--gold)}
+  .checks label{display:inline-flex;gap:6px;align-items:center;margin:2px 12px 2px 0}
+  h2{font-size:15px;color:var(--muted);margin:18px 4px 8px}
+  .login{max-width:340px;margin:40px auto;background:#fff;border:1px solid var(--gold-line);border-radius:16px;padding:20px;text-align:center}
+  .login input{text-align:center;font-size:18px;margin:6px 0}
+  .login .back{background:none;border:0;color:var(--muted);text-decoration:underline;margin-top:10px}
+  .err{color:var(--red);font-size:14px;min-height:20px}
+  .toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#3a3226;color:#fff;padding:8px 16px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
+  .toast.show{opacity:.92}
+  .tabs{display:flex;gap:6px;margin-bottom:12px;position:sticky;top:0;z-index:6;background:var(--bg);padding:6px 0}
+  .tabs button{flex:1;border-radius:12px;padding:10px;font-weight:700;color:var(--muted)}
+  .tabs button.on{background:var(--gold);border-color:var(--gold);color:#fff}
+  .cnt{display:inline-block;background:var(--red);color:#fff;border-radius:999px;font-size:12px;padding:0 7px;margin-left:4px}
+  .tabs button.on .cnt{background:#fff;color:var(--red)}
+  .sbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin-bottom:8px}
+  .sbar select{width:auto;border-radius:999px;padding:7px 12px}
+  .range{font-weight:600;text-align:center}
+  .legend{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;font-size:12.5px;color:var(--muted);margin-bottom:10px}
+  .legend span{display:inline-flex;align-items:center;gap:5px}
+  .dot{width:10px;height:10px;border-radius:3px;display:inline-block}
+  .week{margin-bottom:16px}
+  .week h3{font-size:14px;color:var(--muted);font-weight:600;margin:6px 4px 8px}
+  .grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+  .day{background:#fff;border:1px solid var(--gold-line);border-radius:14px;overflow:hidden}
+  .day.today{box-shadow:0 0 0 2px var(--gold)}
+  .day.past{opacity:.6}
+  .dhead{background:var(--gold-soft);padding:7px 10px;display:flex;justify-content:space-between;align-items:baseline}
+  .dhead small{color:var(--muted);font-size:12px}
+  .sess{padding:7px 9px;border-top:1px solid #f1e7cf}
+  .sess:first-of-type{border-top:0}
+  .stag{display:inline-block;font-size:12px;font-weight:600;border-radius:6px;padding:1px 8px;margin-bottom:5px}
+  .stag.am{background:var(--blue);color:var(--blue-ink)}
+  .stag.pm{background:var(--pink);color:var(--pink-ink)}
+  .item{display:flex;flex-direction:column;padding:4px 8px;border-radius:9px;margin-bottom:5px;background:#faf7f0;border:1px solid transparent}
+  .item .c{font-weight:600;font-size:14px;line-height:1.3}
+  .item .d{font-size:13px;color:var(--muted);line-height:1.3}
+  .item .st{font-size:11.5px;font-weight:600;margin-top:1px}
+  .item.off{background:var(--red-soft);border-color:#f5c6c0}
+  .item.off .c,.item.off .d{text-decoration:line-through;color:#a07b76}
+  .item.off .st{color:var(--red)}
+  .item.tbd{background:#fff;border:1px dashed #cfc5b2}
+  .item.tbd .st{color:var(--muted)}
+  .item.extra{background:#eef5fd;border-color:#cfe1f5}
+  .item.extra .st{color:var(--blue-ink)}
+  .item.unlisted{background:var(--orange-soft);border-color:#f3d3a6}
+  .item.unlisted .st{color:var(--orange)}
+  .none{color:#b9ae98;font-size:13px;padding:2px 0 4px}
+  .hol{background:#c0392b;color:#fff;font-size:12.5px;font-weight:700;padding:3px 10px}
+  .day.holiday .dhead{background:#fdecea}
+  .xlist{display:grid;gap:6px;margin-top:8px}
+  .xrow{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#fff;border:1px solid #f1e7cf;border-radius:10px;padding:6px 10px;font-size:14px}
+  .xrow.past{opacity:.55}
+  .ncount{float:right;font-size:12px;font-weight:700;background:var(--gold-soft);color:var(--gold);border-radius:999px;padding:0 8px;margin-left:6px}
+  .item.off .ncount{background:var(--red);color:#fff;text-decoration:none}
+  .dtotal{font-size:12px;color:var(--gold);font-weight:700}
+  .pick{border:1px solid #f1e7cf;border-radius:10px;padding:6px 8px;margin-bottom:6px}
+  .pick .pc{font-weight:700;font-size:13px;color:var(--gold);margin-bottom:4px}
+  .pick .pb{display:flex;flex-wrap:wrap;gap:6px}
+  .pick .pb button.primary .muted{color:#fff}
+  details.more{margin-top:6px}
+  details.more summary{cursor:pointer;padding:4px 0}
+  main.wide{max-width:1280px}
+  @media (max-width:900px){ .grid{grid-template-columns:1fr} .day.empty-filter{display:none} .range{width:100%;order:-1} }
+  @media (max-width:600px){
+    .pt{grid-template-columns:48px 1fr}
+    .pt .acts{grid-column:1 / -1;justify-content:flex-start}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div><h1>PMC ตารางแพทย์</h1><div class="who" id="who">Kids Care Premium Clinic</div></div>
+  <div id="hdrBtns"></div>
+</header>
+<main id="app"><div class="muted" style="text-align:center;padding:30px">กำลังโหลด…</div></main>
+<div class="toast" id="toast"></div>
+
+<script>
+  const API='https://script.google.com/macros/s/AKfycbwsM_LoklMNCJhN3VQ74AstE-2iRFr9zB8JY-mz6ECSVMU0rRJBlPtJGcajzQW3LgQdfQ/exec';
+  const TOK='pmcStaffTok';
+  const TH_M=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+  const TH_W=['อา.','จ.','อ.','พ.','พฤ.','ศ.','ส.'];
+  let token=null, data=null, form={dates:[]}, busy=false;
+  let tab=null;
+  const sched={start:null,weeks:1,fd:'',fc:'',last:null,key:''};
+  const mem={};
+  function store(k,v){ try{ v===null?localStorage.removeItem(k):localStorage.setItem(k,v);}catch(e){ mem[k]=v; } }
+  function load(k){ try{ return localStorage.getItem(k); }catch(e){ return mem[k]||null; } }
+
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+  function parseIso(s){ const a=s.split('-'); return new Date(+a[0],+a[1]-1,+a[2]); }
+  function thDay(s){ const d=parseIso(s); return TH_W[d.getDay()]+' '+d.getDate()+' '+TH_M[d.getMonth()]+' '+String(d.getFullYear()+543).slice(2); }
+  function toast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),1800); }
+  function post(fn,args){
+    return fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:fn,args:args})})
+      .then(r=>{ if(!r.ok) throw new Error('เชื่อมต่อไม่ได้ (HTTP '+r.status+')'); return r.json(); },
+            ()=>{ throw new Error('เชื่อมต่อไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่'); })
+      .then(j=>{ if(!j.ok) throw new Error(j.error); return j.result; });
+  }
+  function call(fn,...args){
+    return post(fn,args).catch(e=>{
+      const m=String(e&&e.message||e);
+      if(m.indexOf('AUTH:')>=0){ store(TOK,null); token=null; showLogin(m.replace(/^.*AUTH:\s*/,'')); throw new Error('auth'); }
+      throw new Error(m);
+    });
+  }
+
+  function loginShell(){
+    document.getElementById('who').textContent='Kids Care Premium Clinic';
+    document.getElementById('hdrBtns').innerHTML='';
+    document.getElementById('app').className='';
+  }
+  function showLogin(msg){
+    loginShell();
+    document.getElementById('app').innerHTML='<div class="login"><div class="muted">กำลังโหลด…</div></div>';
+    post('staffStatus',[]).then(list=>{
+      document.getElementById('app').innerHTML=
+        '<div class="login"><div style="font-weight:700;font-size:17px">เข้าสู่ระบบ</div>'+
+        '<div class="muted">เลือกชื่อของคุณ</div>'+
+        '<div class="err">'+esc(msg&&msg!=='กรุณาเข้าสู่ระบบ'?msg:'')+'</div>'+
+        list.map((p,i)=>'<button class="primary" data-i="'+i+'" style="width:100%;margin-top:8px">'+esc(p.name)+'</button>').join('')+'</div>';
+      document.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>pwForm(list[+b.dataset.i]));
+    }).catch(e=>{ document.getElementById('app').innerHTML='<div class="login"><div class="err">'+esc(e.message)+'</div><button onclick="showLogin()">ลองอีกครั้ง</button></div>'; });
+  }
+  function pwForm(p){
+    const setup=!p.hasPassword;
+    document.getElementById('app').innerHTML=
+      '<form class="login" id="lf"><div style="font-weight:700;font-size:17px">'+esc(p.name)+'</div>'+
+      '<div class="muted">'+(setup?'ยังไม่มีรหัส ตั้งรหัสของคุณ (อย่างน้อย 6 ตัว)':'ใส่รหัสของคุณ')+'</div>'+
+      '<input type="password" id="pw1" autocomplete="'+(setup?'new-password':'current-password')+'" placeholder="รหัส">'+
+      (setup?'<input type="password" id="pw2" autocomplete="new-password" placeholder="ใส่รหัสอีกครั้ง">':'')+
+      '<div class="err" id="lerr"></div>'+
+      '<button class="primary" style="width:100%" id="lbtn">'+(setup?'ตั้งรหัสและเข้าใช้':'เข้าสู่ระบบ')+'</button>'+
+      '<button type="button" class="back" id="lback">เปลี่ยนชื่อ</button>'+
+      (setup?'':'<div class="muted" style="margin-top:10px;font-size:12.5px">ลืมรหัส: แจ้ง กัญนรัชต์ ให้ล้างรหัสให้</div>')+'</form>';
+    const pw1=document.getElementById('pw1'); pw1.focus();
+    document.getElementById('lback').onclick=()=>showLogin();
+    document.getElementById('lf').onsubmit=ev=>{
+      ev.preventDefault();
+      const err=document.getElementById('lerr'), btn=document.getElementById('lbtn');
+      const v=pw1.value;
+      if(setup){ if(v.length<6){ err.textContent='รหัสต้องยาวอย่างน้อย 6 ตัว'; return; }
+                 if(v!==document.getElementById('pw2').value){ err.textContent='รหัส 2 ช่องไม่ตรงกัน'; return; } }
+      else if(!v){ err.textContent='ใส่รหัส'; return; }
+      btn.disabled=true; err.textContent='';
+      post(setup?'setupPassword':'login',[p.name,v]).then(r=>{
+        token=r.token; store(TOK,token); refresh();
+      }).catch(e=>{ btn.disabled=false; err.textContent=e.message; pw1.select(); });
+    };
+  }
+  function changePw(){
+    const app=document.getElementById('app');
+    const back=app.innerHTML;
+    app.innerHTML='<form class="login" id="cf"><div style="font-weight:700;font-size:17px">เปลี่ยนรหัส</div>'+
+      '<input type="password" id="c0" autocomplete="current-password" placeholder="รหัสเดิม">'+
+      '<input type="password" id="c1" autocomplete="new-password" placeholder="รหัสใหม่ (อย่างน้อย 6 ตัว)">'+
+      '<input type="password" id="c2" autocomplete="new-password" placeholder="รหัสใหม่อีกครั้ง">'+
+      '<div class="err" id="cerr"></div><button class="primary" style="width:100%" id="cbtn">บันทึก</button>'+
+      '<button type="button" class="back" id="cback">ยกเลิก</button></form>';
+    document.getElementById('c0').focus();
+    document.getElementById('cback').onclick=()=>render();
+    document.getElementById('cf').onsubmit=ev=>{
+      ev.preventDefault();
+      const err=document.getElementById('cerr'), n=document.getElementById('c1').value;
+      if(n.length<6){ err.textContent='รหัสใหม่ต้องยาวอย่างน้อย 6 ตัว'; return; }
+      if(n!==document.getElementById('c2').value){ err.textContent='รหัสใหม่ 2 ช่องไม่ตรงกัน'; return; }
+      document.getElementById('cbtn').disabled=true;
+      call('changePassword',token,document.getElementById('c0').value,n).then(()=>{ toast('เปลี่ยนรหัสแล้ว'); render(); })
+        .catch(e=>{ document.getElementById('cbtn').disabled=false; if(e.message!=='auth') err.textContent=e.message; });
+    };
+  }
+  function logout(){ const t=token; store(TOK,null); token=null; post('logout',[t]).catch(()=>{}); showLogin(); }
+
+  function refresh(){
+    sched.last=null;
+    return call('offList',token).then(r=>{ data=r; render(); }).catch(e=>{ if(e.message!=='auth') document.getElementById('app').innerHTML='<div class="banner red">โหลดไม่สำเร็จ: '+esc(e.message)+'</div>'; });
+  }
+
+  function render(){
+    document.getElementById('who').textContent='ผู้ใช้: '+data.me+' · ข้อมูล ณ '+data.generatedAt;
+    document.getElementById('hdrBtns').innerHTML='<button class="small" id="rf">รีเฟรช</button> <button class="small" id="cp">เปลี่ยนรหัส</button> <button class="small" id="lo">ออกจากระบบ</button>';
+    document.getElementById('cp').onclick=changePw;
+    document.getElementById('rf').onclick=()=>{ refresh().then(()=>toast('อัปเดตแล้ว')); };
+    document.getElementById('lo').onclick=logout;
+
+    const pending=data.items.filter(i=>!i.done && i.date>=addIso(data.today,-14));
+    const pastDone=data.items.filter(i=>i.done).reverse();
+    const urgent=pending.filter(i=>i.urgent).length;
+    if(!tab) tab=load('pmcTab')||'sched';
+    const tabs='<div class="tabs"><button data-tab="sched" class="'+(tab==='sched'?'on':'')+'">ตารางแพทย์</button>'+
+      '<button data-tab="off" class="'+(tab==='off'?'on':'')+'">งานแพทย์ Off'+(pending.length?'<span class="cnt">'+pending.length+'</span>':'')+'</button>'+
+      '<button data-tab="extra" class="'+(tab==='extra'?'on':'')+'">วันตรวจเพิ่ม / วันหยุด</button></div>';
+    const app=document.getElementById('app');
+    app.className=tab==='sched'?'wide':'';
+    if(tab==='sched'){
+      app.innerHTML=tabs+schedShell();
+      bindTabs(); bindSched(); showSched();
+      return;
+    }
+    if(tab==='extra'){
+      app.innerHTML=tabs+'<div id="xOut"><div class="muted" style="text-align:center;padding:30px">กำลังโหลด…</div></div>';
+      bindTabs(); showExtra();
+      return;
+    }
+    let h=tabs;
+    if(pending.length) h+='<div class="banner red">ค้าง '+pending.length+' รายการ'+(urgent?' · ด่วน '+urgent+' รายการ (วัน Off ภายใน 3 วันทำการ)':'')+'</div>';
+    else h+='<div class="banner ok">ไม่มีรายการ Off ค้าง</div>';
+    h+=formHtml();
+    h+='<h2>รอดำเนินการ</h2>'+(pending.length?pending.map(cardHtml).join(''):'<div class="muted" style="padding:0 4px">ไม่มี</div>');
+    h+='<details style="margin-top:8px"><summary class="muted" style="cursor:pointer;padding:6px 4px">เสร็จแล้ว ('+pastDone.length+')</summary>'+pastDone.map(cardHtml).join('')+'</details>';
+    document.getElementById('app').innerHTML=h;
+    bindTabs(); bindForm(); bindCards();
+  }
+  function bindTabs(){
+    document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{ tab=b.dataset.tab; store('pmcTab',tab); render(); window.scrollTo(0,0); });
+  }
+
+  /* ---------- แท็บตารางแพทย์ ---------- */
+  const TH_D={'จันทร์':'จ.','อังคาร':'อ.','พุธ':'พ.','พฤหัสบดี':'พฤ.','ศุกร์':'ศ.'};
+  const CLS={'ออกตรวจ':'','วันหยุด':'off','ไม่ออกตรวจ':'off','ยังไม่ระบุวัน':'tbd','นัดนอกรอบ':'extra','มีนัด ยังไม่ลงตาราง':'unlisted'};
+  function isoOf(d){ const p=n=>(n<10?'0':'')+n; return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate()); }
+  function mondayOf(d){ const x=new Date(d.getFullYear(),d.getMonth(),d.getDate()); x.setDate(x.getDate()-((x.getDay()+6)%7)); return x; }
+  function addD(d,n){ const x=new Date(d); x.setDate(x.getDate()+n); return x; }
+  function thShort(d){ return d.getDate()+' '+TH_M[d.getMonth()]+' '+String(d.getFullYear()+543).slice(2); }
+  function clinicKey(n){
+    let s=String(n).replace(/\s+/g,'').replace(/^คลินิก/,'').replace(/^โรค/,'');
+    if(s.includes('มณีเวช')||s.includes('ฟื้นฟู')) return 'ฟื้นฟู';
+    if(s==='ศัลยกรรมสมอง'||s==='ศัลยกรรมประสาท') return 'ศัลยกรรมประสาท';
+    if(s==='ศัลยกรรม'||s==='ศัลยกรรมทั่วไป') return 'ศัลยกรรมทั่วไป';
+    return s;
+  }
+  function schedShell(){
+    if(!sched.start) sched.start=mondayOf(new Date());
+    const end=addD(sched.start,sched.weeks*7-3);
+    const opts=(list,cur,all)=>'<option value="">'+all+'</option>'+(list||[]).map(x=>'<option'+(x===cur?' selected':'')+'>'+esc(x)+'</option>').join('');
+    return '<div class="sbar"><button id="sPrev">◀</button><button id="sToday" class="primary">สัปดาห์นี้</button><button id="sNext">▶</button>'+
+      '<div class="range">'+thShort(sched.start)+' – '+thShort(end)+'</div>'+
+      '<select id="sSpan"><option value="1"'+(sched.weeks===1?' selected':'')+'>1 สัปดาห์</option><option value="4"'+(sched.weeks===4?' selected':'')+'>4 สัปดาห์</option></select>'+
+      '<select id="sDoc">'+opts(sched.last&&sched.last.doctors,sched.fd,'ทุกแพทย์')+'</select>'+
+      '<select id="sCl">'+opts(sched.last&&sched.last.clinics,sched.fc,'ทุกคลินิก')+'</select></div>'+
+      '<div class="legend"><span><i class="dot" style="background:#faf7f0;border:1px solid #e6d3a3"></i>ออกตรวจ</span>'+
+      '<span><i class="dot" style="background:#fdecea;border:1px solid #f5c6c0"></i>ไม่ออกตรวจ (Off) / วันหยุด</span>'+
+      '<span><i class="dot" style="background:#fff;border:1px dashed #cfc5b2"></i>ยังไม่ระบุวัน</span>'+
+      '<span><i class="dot" style="background:#fff1de;border:1px solid #f3d3a6"></i>มีนัด ยังไม่ลงตาราง</span>'+
+      '<span><i class="dot" style="background:#eef5fd;border:1px solid #cfe1f5"></i>นัดนอกรอบ</span></div>'+
+      '<div id="sOut"><div class="muted" style="text-align:center;padding:30px">กำลังโหลด…</div></div>';
+  }
+  function bindSched(){
+    const move=n=>{ sched.start=addD(sched.start,7*n*sched.weeks); render(); };
+    document.getElementById('sPrev').onclick=()=>move(-1);
+    document.getElementById('sNext').onclick=()=>move(1);
+    document.getElementById('sToday').onclick=()=>{ sched.start=mondayOf(new Date()); render(); };
+    document.getElementById('sSpan').onchange=e=>{ sched.weeks=+e.target.value; render(); };
+    document.getElementById('sDoc').onchange=e=>{ sched.fd=e.target.value; drawSched(); };
+    document.getElementById('sCl').onchange=e=>{ sched.fc=e.target.value; drawSched(); };
+  }
+  function showSched(){
+    const from=isoOf(sched.start), to=isoOf(addD(sched.start,sched.weeks*7-3)), key=from+'|'+to;
+    if(sched.last && sched.key===key){ drawSched(); return; }
+    call('offSchedule',token,from,to).then(r=>{
+      sched.last=r; sched.key=key;
+      if(tab!=='sched') return;
+      const fill=(id,list,cur,all)=>{ const el=document.getElementById(id); if(el) el.innerHTML='<option value="">'+all+'</option>'+list.map(x=>'<option'+(x===cur?' selected':'')+'>'+esc(x)+'</option>').join(''); };
+      fill('sDoc',r.doctors,sched.fd,'ทุกแพทย์'); fill('sCl',r.clinics,sched.fc,'ทุกคลินิก');
+      drawSched();
+    }).catch(e=>{ const o=document.getElementById('sOut'); if(o && e.message!=='auth') o.innerHTML='<div class="banner red">โหลดไม่สำเร็จ: '+esc(e.message)+'</div>'; });
+  }
+  function drawSched(){
+    const out=document.getElementById('sOut'); if(!out||!sched.last) return;
+    const keep=e=>(!sched.fd||e.doctor===sched.fd)&&(!sched.fc||clinicKey(e.clinic)===clinicKey(sched.fc));
+    const todayIso=isoOf(new Date());
+    const weeks=[];
+    sched.last.days.forEach(d=>{ const m=isoOf(mondayOf(parseIso(d.date))); let w=weeks.find(x=>x.m===m); if(!w){ w={m,days:[]}; weeks.push(w);} w.days.push(d); });
+    const sess=(label,cls,items,hol)=>{
+      let h='<div class="sess"><span class="stag '+cls+'">'+label+'</span>';
+      if(!items.length) h+='<div class="none">'+(hol?'วันหยุด':'ไม่มีคลินิก')+'</div>';
+      items.forEach(e=>{
+        const st=e.status==='ออกตรวจ'?(e.note?'<span class="st" style="color:#8a7f6e">'+esc(e.note)+'</span>':''):'<span class="st">'+esc(e.status)+'</span>';
+        const cnt=e.count?'<span class="ncount">'+e.count+' นัด</span>':'';
+        h+='<div class="item '+(CLS[e.status]||'')+'"><span class="c">'+esc(e.clinic)+cnt+'</span><span class="d">'+esc(e.doctor)+'</span>'+st+'</div>';
+      });
+      return h+'</div>';
+    };
+    let h='';
+    weeks.forEach(w=>{
+      const m=parseIso(w.m);
+      h+='<section class="week">'+(sched.weeks>1?'<h3>สัปดาห์ '+thShort(m)+' – '+thShort(addD(m,4))+'</h3>':'')+'<div class="grid">';
+      w.days.forEach(d=>{
+        const am=d.sessions['เช้า'].filter(keep), pm=d.sessions['บ่าย'].filter(keep);
+        const cls=['day']; if(d.holiday) cls.push('holiday'); if(d.date===todayIso) cls.push('today'); if(d.date<todayIso) cls.push('past');
+        const hs=d.holidaySessions||[];
+        if((sched.fd||sched.fc)&&!am.length&&!pm.length) cls.push('empty-filter');
+        h+='<article class="'+cls.join(' ')+'"><div class="dhead"><b>'+TH_D[d.weekday]+' '+thShort(parseIso(d.date))+'</b><small>'+(()=>{ const t=am.concat(pm).reduce((a,e)=>a+(e.count||0),0); return t?'<span class="dtotal">'+t+' นัด</span> · ':''; })()+'สัปดาห์ที่ '+d.week+'</small></div>'+(d.holiday?'<div class="hol">หยุด: '+esc(d.holiday)+'</div>':'')+sess('เช้า','am',am,hs.indexOf('เช้า')>=0)+sess('บ่าย','pm',pm,hs.indexOf('บ่าย')>=0)+'</article>';
+      });
+      h+='</div></section>';
+    });
+    out.innerHTML=h||'<div class="muted">ไม่มีข้อมูล</div>';
+  }
+  function addIso(s,n){ const d=parseIso(s); d.setDate(d.getDate()+n); const p=x=>(x<10?'0':'')+x; return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate()); }
+
+  /* ---------- แท็บวันตรวจเพิ่ม / วันหยุดพิเศษ ---------- */
+  const xf={dates:[],session:'เช้า',clinic:'',doctor:''}, hf={dates:[],session:'ทั้งวัน',name:''};
+  let xdata=null;
+  function showExtra(){
+    call('extraList',token).then(r=>{ xdata=r; drawExtra(); }).catch(e=>{ const o=document.getElementById('xOut'); if(o&&e.message!=='auth') o.innerHTML='<div class="banner red">โหลดไม่สำเร็จ: '+esc(e.message)+'</div>'; });
+  }
+  function chipsOf(list,attr){ return '<div class="chips">'+list.map(d=>'<span class="chip">'+thDay(d)+'<button '+attr+'="'+d+'" aria-label="ลบ">×</button></span>').join('')+'</div>'; }
+  function drawExtra(){
+    const o=document.getElementById('xOut'); if(!o||!xdata) return;
+    const today=xdata.today;
+    const docs=(xdata.doctorsByClinic[xf.clinic]||[]);
+    const others=xdata.doctors.filter(d=>docs.indexOf(d)<0);
+    let h='<details class="form" open><summary>+ เพิ่มวันออกตรวจ (นอกตารางประจำ / ช่องตามตาราง)</summary><div class="fbody">';
+    h+='<div><label class="h">วันที่ (เพิ่มได้หลายวัน)</label><div class="row"><input type="date" id="xDate" min="'+today+'"><button id="xAdd">เพิ่ม</button></div>'+chipsOf(xf.dates,'data-xrm')+'</div>';
+    h+='<div><label class="h">ช่วง</label><div class="seg">'+['เช้า','บ่าย'].map(x=>'<label><input type="radio" name="xSes" value="'+x+'"'+(xf.session===x?' checked':'')+'><span>'+x+'</span></label>').join('')+'</div></div>';
+    h+='<div><label class="h">คลินิก</label><select id="xCl"><option value="">เลือกคลินิก</option>'+xdata.clinics.map(c=>'<option'+(c===xf.clinic?' selected':'')+'>'+esc(c)+'</option>').join('')+'</select></div>';
+    h+='<div><label class="h">แพทย์</label><select id="xDoc"><option value="">เลือกแพทย์</option>'+
+      (docs.length?'<optgroup label="แพทย์คลินิกนี้">'+docs.map(d=>'<option'+(d===xf.doctor?' selected':'')+'>'+esc(d)+'</option>').join('')+'</optgroup>':'')+
+      '<optgroup label="แพทย์อื่น">'+others.map(d=>'<option'+(d===xf.doctor?' selected':'')+'>'+esc(d)+'</option>').join('')+'</optgroup></select></div>';
+    h+='<div class="err" id="xErr"></div><button class="primary" id="xSave">บันทึกวันออกตรวจ</button>';
+    const up=xdata.dated;
+    h+='<div class="xlist"><div class="muted">วันออกตรวจที่ลงไว้ (ย้อน 7 วัน ถึงล่วงหน้า 6 เดือน) '+up.length+' รายการ</div>'+
+      up.map((x,i)=>'<div class="xrow'+(x.date<today?' past':'')+'"><span>'+thDay(x.date)+' · '+esc(x.session)+' · <b>'+esc(x.clinic)+'</b> · '+esc(x.doctor)+(x.note?' <span class="muted">'+esc(x.note)+'</span>':'')+'</span><button class="link" data-xdel="'+i+'">ลบ</button></div>').join('')+'</div>';
+    h+='</div></details>';
+
+    h+='<details class="form" open><summary>+ วันหยุดพิเศษ (คลินิกปิดทั้งหมด)</summary><div class="fbody">';
+    h+='<div><label class="h">วันที่ (เพิ่มได้หลายวัน)</label><div class="row"><input type="date" id="hDate" min="'+today+'"><button id="hAdd">เพิ่ม</button></div>'+chipsOf(hf.dates,'data-hrm')+'</div>';
+    h+='<div><label class="h">ช่วง</label><div class="seg">'+['เช้า','บ่าย','ทั้งวัน'].map(x=>'<label><input type="radio" name="hSes" value="'+x+'"'+(hf.session===x?' checked':'')+'><span>'+x+'</span></label>').join('')+'</div></div>';
+    h+='<div><label class="h">ชื่อวันหยุด</label><input type="text" id="hName" maxlength="100" value="'+esc(hf.name)+'" placeholder="เช่น วันพ่อแห่งชาติ, ประชุมวิชาการ" style="width:100%;border:1px solid var(--gold-line);border-radius:10px;padding:8px 10px"></div>';
+    h+='<div class="err" id="hErr"></div><button class="primary" id="hSave">บันทึกวันหยุด</button>';
+    h+='<div class="xlist"><div class="muted">วันหยุดพิเศษที่ลงไว้ '+xdata.holidays.length+' รายการ</div>'+
+      xdata.holidays.map((x,i)=>'<div class="xrow'+(x.date<today?' past':'')+'"><span>'+thDay(x.date)+' · '+esc(x.session)+' · <b>'+esc(x.name)+'</b> <span class="muted">'+esc(x.by)+'</span></span><button class="link" data-hdel="'+i+'">ยกเลิก</button></div>').join('')+'</div>';
+    h+='</div></details>';
+    o.innerHTML=h;
+
+    const keepX=()=>{ const s1=document.querySelector('input[name=xSes]:checked'); if(s1) xf.session=s1.value; xf.clinic=document.getElementById('xCl').value; xf.doctor=document.getElementById('xDoc').value;
+      const s2=document.querySelector('input[name=hSes]:checked'); if(s2) hf.session=s2.value; hf.name=document.getElementById('hName').value; };
+    const addDate=(inp,list)=>{ const v=document.getElementById(inp).value; if(v && list.indexOf(v)<0){ list.push(v); list.sort(); } keepX(); drawExtra(); };
+    document.getElementById('xAdd').onclick=()=>addDate('xDate',xf.dates);
+    document.getElementById('hAdd').onclick=()=>addDate('hDate',hf.dates);
+    document.querySelectorAll('[data-xrm]').forEach(b=>b.onclick=()=>{ keepX(); xf.dates=xf.dates.filter(d=>d!==b.dataset.xrm); drawExtra(); });
+    document.querySelectorAll('[data-hrm]').forEach(b=>b.onclick=()=>{ keepX(); hf.dates=hf.dates.filter(d=>d!==b.dataset.hrm); drawExtra(); });
+    document.getElementById('xCl').onchange=()=>{ keepX(); if(xf.doctor && (xdata.doctorsByClinic[xf.clinic]||[]).length===1) {} drawExtra(); };
+    document.getElementById('xSave').onclick=e=>{
+      keepX(); const v=document.getElementById('xDate').value; if(v && xf.dates.indexOf(v)<0) xf.dates.push(v);
+      const err=document.getElementById('xErr');
+      if(!xf.dates.length){ err.textContent='เลือกวันที่'; return; } if(!xf.clinic){ err.textContent='เลือกคลินิก'; return; } if(!xf.doctor){ err.textContent='เลือกแพทย์'; return; }
+      e.target.disabled=true;
+      call('extraAddDate',token,{dates:xf.dates,session:xf.session,clinic:xf.clinic,doctor:xf.doctor}).then(r=>{
+        toast('เพิ่มแล้ว '+r.added+' วัน'+(r.skipped?' (ซ้ำ '+r.skipped+')':'')); xf.dates=[]; sched.last=null; showExtra();
+      }).catch(x=>{ e.target.disabled=false; if(x.message!=='auth') err.textContent=x.message; });
+    };
+    document.getElementById('hSave').onclick=e=>{
+      keepX(); const v=document.getElementById('hDate').value; if(v && hf.dates.indexOf(v)<0) hf.dates.push(v);
+      const err=document.getElementById('hErr');
+      if(!hf.dates.length){ err.textContent='เลือกวันที่'; return; } if(!hf.name.trim()){ err.textContent='ใส่ชื่อวันหยุด'; return; }
+      e.target.disabled=true;
+      call('extraAddHoliday',token,{dates:hf.dates,session:hf.session,name:hf.name}).then(r=>{
+        toast('บันทึกวันหยุดแล้ว '+r.added+' วัน'+(r.skipped?' (ซ้ำ '+r.skipped+')':'')); hf.dates=[]; hf.name=''; sched.last=null; showExtra();
+      }).catch(x=>{ e.target.disabled=false; if(x.message!=='auth') err.textContent=x.message; });
+    };
+    const twoStep=(b,fn)=>{ if(!b.dataset.sure){ b.dataset.sure='1'; b.textContent='กดอีกครั้งเพื่อยืนยัน'; return; } b.disabled=true; fn(); };
+    document.querySelectorAll('[data-xdel]').forEach(b=>b.onclick=()=>twoStep(b,()=>{
+      call('extraDeleteDate',token,xdata.dated[+b.dataset.xdel]).then(()=>{ toast('ลบแล้ว'); sched.last=null; showExtra(); }).catch(x=>{ if(x.message!=='auth'){ toast(x.message); showExtra(); } });
+    }));
+    document.querySelectorAll('[data-hdel]').forEach(b=>b.onclick=()=>twoStep(b,()=>{
+      call('extraCancelHoliday',token,xdata.holidays[+b.dataset.hdel]).then(()=>{ toast('ยกเลิกวันหยุดแล้ว'); sched.last=null; showExtra(); }).catch(x=>{ if(x.message!=='auth'){ toast(x.message); showExtra(); } });
+    }));
+  }
+
+  /* ---------- ฟอร์มบันทึก Off: เลือกวันก่อน แล้วเลือกแพทย์ที่ออกวันนั้น ---------- */
+  function formHtml(){
+    let h='<details class="form" id="fd"'+(form.open?' open':'')+'><summary>+ บันทึกแพทย์ Off</summary><div class="fbody">';
+    h+='<div><label class="h">1. วันที่ Off (เพิ่มได้หลายวัน)</label><div class="row"><input type="date" id="fDate" min="'+data.today+'"><button id="fAdd">เพิ่ม</button></div>'+
+       '<div class="chips">'+form.dates.map(d=>'<span class="chip">'+thDay(d)+'<button data-rm="'+d+'" aria-label="ลบ">×</button></span>').join('')+'</div></div>';
+    h+='<div><label class="h">2. แพทย์</label>'+doctorPicker()+'</div>';
+    if(form.doctor){
+      const clin=clinicsOf(form.doctor), keep=form.keep||[];
+      h+='<div><label class="h">3. ช่วง</label><div class="seg">'+['เช้า','บ่าย','ทั้งวัน'].map(x=>'<label><input type="radio" name="fSes" value="'+x+'"'+((form.session||'ทั้งวัน')===x?' checked':'')+'><span>'+x+'</span></label>').join('')+'</div></div>';
+      if(clin.length>1) h+='<div><label class="h">คลินิกที่ Off (เอาเครื่องหมายออกถ้าคลินิกนั้นยังออกตรวจ)</label><div class="checks">'+
+        clin.map(c=>'<label><input type="checkbox" class="fCl" value="'+esc(c)+'"'+(keep.indexOf(c)>=0?'':' checked')+'>'+esc(c)+'</label>').join('')+'</div></div>';
+      h+='<div><label class="h">หมายเหตุ (ไม่บังคับ)</label><textarea id="fNote" rows="2" maxlength="200">'+esc(form.note||'')+'</textarea></div>';
+    }
+    h+='<div class="err" id="ferr"></div>'+(form.doctor?'<button class="primary" id="fSave">บันทึก Off: '+esc(form.doctor)+'</button>':'')+'</div></details>';
+    return h;
+  }
+  function doctorPicker(){
+    if(!form.dates.length) return '<div class="muted">เลือกวันที่ก่อน แล้วระบบจะขึ้นแพทย์ที่ออกตรวจวันนั้น</div>';
+    if(form.availLoading) return '<div class="muted">กำลังโหลดรายชื่อแพทย์…</div>';
+    const av=form.avail||{};
+    const clinics=Object.keys(av).sort((a,b)=>a.localeCompare(b,'th'));
+    let h='';
+    if(!clinics.length) h+='<div class="muted">ไม่พบแพทย์ที่ออกตรวจในวันที่เลือก</div>';
+    clinics.forEach(c=>{
+      h+='<div class="pick"><div class="pc">'+esc(c)+'</div><div class="pb">'+
+        Object.keys(av[c]).sort().map(d=>'<button class="small'+(form.doctor===d?' primary':'')+'" data-doc="'+esc(d)+'">'+esc(d)+' <span class="muted">'+esc(av[c][d].join(', '))+'</span></button>').join('')+'</div></div>';
+    });
+    h+='<details class="more"><summary class="muted">แพทย์ไม่อยู่ในรายการ? เลือกจากรายชื่อทั้งหมด</summary><select id="fDoc"><option value="">เลือกแพทย์</option>'+
+      data.doctors.map(d=>'<option'+(d===form.doctor?' selected':'')+'>'+esc(d)+'</option>').join('')+'</select></details>';
+    return h;
+  }
+  function clinicsOf(doc){
+    const out=[]; const av=form.avail||{};
+    Object.keys(av).forEach(c=>{ if(av[c][doc] && out.indexOf(c)<0) out.push(c); });
+    return out.length?out:(data.clinicsByDoctor[doc]||[]);
+  }
+  function loadAvail(){
+    if(!form.dates.length){ form.avail=null; render(); return; }
+    const ds=form.dates.slice().sort(), key=ds.join(',');
+    if(form.availKey===key && form.avail){ render(); return; }
+    form.availLoading=true; render();
+    call('offSchedule',token,ds[0],ds[ds.length-1]).then(r=>{
+      const av={};
+      r.days.filter(d=>ds.indexOf(d.date)>=0).forEach(d=>['เช้า','บ่าย'].forEach(s=>d.sessions[s].forEach(e=>{
+        if(data.doctors.indexOf(e.doctor)<0) return;
+        if(e.status==='ยังไม่ระบุวัน') return;
+        const k=clinicKey(e.clinic);
+        const c=Object.keys(av).find(x=>clinicKey(x)===k) || e.clinic;
+        if(c!==e.clinic && e.clinic.length<c.length){ av[e.clinic]=av[c]; delete av[c]; }
+        const cc=Object.keys(av).find(x=>clinicKey(x)===k) || e.clinic;
+        av[cc]=av[cc]||{}; av[cc][e.doctor]=av[cc][e.doctor]||[];
+        const lbl=(ds.length>1?thDay(d.date).split(' ').slice(0,2).join(' ')+' ':'')+s;
+        if(av[cc][e.doctor].indexOf(lbl)<0) av[cc][e.doctor].push(lbl);
+      })));
+      form.avail=av; form.availKey=key; form.availLoading=false;
+      if(form.doctor && !Object.keys(av).some(c=>av[c][form.doctor])) { /* คงไว้ถ้าเลือกจากรายชื่อทั้งหมด */ }
+      render();
+    }).catch(e=>{ form.availLoading=false; if(e.message!=='auth'){ render(); toast(e.message); } });
+  }
+  function pickDoctor(d){
+    keepForm();
+    form.doctor=d; form.keep=[];
+    const sess={};
+    Object.keys(form.avail||{}).forEach(c=>((form.avail[c]||{})[d]||[]).forEach(l=>{ sess[l.split(' ').pop()]=1; }));
+    const ks=Object.keys(sess); form.session=ks.length===1?ks[0]:'ทั้งวัน';
+    render();
+  }
+
+  function bindForm(){
+    const fd=document.getElementById('fd');
+    fd.addEventListener('toggle',()=>{ form.open=fd.open; });
+    document.getElementById('fAdd').onclick=()=>{ const v=document.getElementById('fDate').value; if(v && form.dates.indexOf(v)<0){ keepForm(); form.dates.push(v); form.dates.sort(); loadAvail(); } };
+    document.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{ keepForm(); form.dates=form.dates.filter(d=>d!==b.dataset.rm); loadAvail(); });
+    document.querySelectorAll('[data-doc]').forEach(b=>b.onclick=()=>pickDoctor(b.dataset.doc));
+    const sel=document.getElementById('fDoc'); if(sel) sel.onchange=e=>{ if(e.target.value) pickDoctor(e.target.value); };
+    const sv=document.getElementById('fSave'); if(sv) sv.onclick=save;
+  }
+  function keepForm(){
+    const s=document.querySelector('input[name=fSes]:checked'); if(s) form.session=s.value;
+    const n=document.getElementById('fNote'); if(n) form.note=n.value;
+    const cl=[...document.querySelectorAll('.fCl')]; if(cl.length) form.keep=cl.filter(c=>!c.checked).map(c=>c.value);
+  }
+  function save(){
+    keepForm();
+    const err=document.getElementById('ferr');
+    if(!form.doctor){ err.textContent='เลือกแพทย์'; return; }
+    if(!form.dates.length){ err.textContent='เลือกวันที่แล้วกด "เพิ่ม"'; return; }
+    const cl=clinicsOf(form.doctor);
+    if(cl.length>1 && form.keep.length===cl.length){ err.textContent='ต้อง Off อย่างน้อย 1 คลินิก'; return; }
+    const btn=document.getElementById('fSave'); btn.disabled=true; err.textContent='';
+    call('offCreate',token,{doctor:form.doctor,dates:form.dates,session:form.session||'ทั้งวัน',keep:form.keep||[],note:form.note||''})
+      .then(r=>{ toast('บันทึกแล้ว '+r.added+' วัน'+(r.skipped?' (ซ้ำ '+r.skipped+' วัน ไม่ได้บันทึก)':'')); form={dates:[],open:true}; return refresh(); })
+      .catch(e=>{ btn.disabled=false; if(e.message!=='auth') err.textContent=e.message; });
+  }
+
+  function cardHtml(i){
+    const cls=i.done?'done':(i.urgent?'urgent':'pending');
+    const badge=i.done?'<span class="badge b-green">เสร็จแล้ว</span>':(i.urgent?'<span class="badge b-red">ด่วน</span>':'<span class="badge b-orange">รอดำเนินการ</span>');
+    const keep=i.keep.length?' <span class="muted">(ยังออก: '+esc(i.keep.join(', '))+')</span>':'';
+    let h='<div class="card '+cls+'" data-id="'+esc(i.id)+'"><div class="chead"><div><b>'+esc(i.doctor)+'</b> · '+thDay(i.date)+' · '+esc(i.session)+keep+'</div>'+badge+'</div><div class="steps">';
+    h+='<div class="step"><span class="lbl">รับเรื่อง</span><span class="done-txt">✓ '+esc(i.receivedBy)+'</span><span class="muted">'+esc(i.receivedAt)+'</span></div>';
+    h+='<div class="step"><span class="lbl">ปิดระบบ รพ.</span>'+(i.closedBy?
+      '<span class="done-txt">✓ '+esc(i.closedBy)+'</span><span class="muted">'+esc(i.closedAt)+'</span><button class="link" data-act="unclose">ยกเลิก</button>':
+      '<span class="todo-txt">ยังไม่ปิด</span><button class="small primary" data-act="close">ปิดระบบแล้ว</button>')+'</div>';
+    h+='<div class="step"><span class="lbl">เลื่อนนัด</span>'+(i.noCode?'<span class="todo-txt">ยังไม่มีรหัสแพทย์ในแท็บ "แพทย์" ดึงรายชื่อไม่ได้</span>':
+      (i.total===0?'<span class="done-txt">ไม่มีนัดในช่วงนี้</span>':
+      (i.moved===i.total?'<span class="done-txt">✓ เลื่อนครบ '+i.total+' ราย</span>':'<span class="todo-txt">ยังไม่ได้เลื่อน '+(i.total-i.moved)+'/'+i.total+' ราย</span>')))+'</div>';
+    h+='</div>';
+    if(i.patients.length){
+      h+='<div class="pts">'+i.patients.map(p=>{
+        const st=p.result==='เลื่อนแล้ว'?'moved':(p.result==='ติดต่อไม่ได้'?'nocontact':'');
+        const tags=(p.lateImport?'<span class="tag late">นัดเข้ามาหลังปิดระบบ</span>':'')+(p.sheetStatus&&p.sheetStatus!=='OK'?'<span class="tag sheet">ชีต: '+esc(p.sheetStatus)+'</span>':'');
+        const tel=p.phone?'<a href="tel:'+esc(p.phone.replace(/[^\d+]/g,''))+'">'+esc(p.phone)+'</a>':'<span class="muted">ไม่มีเบอร์</span>';
+        let acts;
+        if(p.result && p.by==='สถานะในชีต') acts='<span class="done-txt">✓ เลื่อนแล้ว (ชีต)</span>';
+        else if(p.result) acts='<span class="'+(p.result==='เลื่อนแล้ว'?'done-txt':'todo-txt')+'">'+(p.result==='เลื่อนแล้ว'?'✓ ':'')+esc(p.result)+'</span><span class="muted">'+esc(p.by)+' '+esc(p.at)+'</span><button class="link" data-pt="'+esc(p.id)+'" data-r="">ล้าง</button>'+(p.result==='ติดต่อไม่ได้'?'<button class="small ok" data-pt="'+esc(p.id)+'" data-r="เลื่อนแล้ว">เลื่อนแล้ว</button>':'');
+        else acts='<button class="small ok" data-pt="'+esc(p.id)+'" data-r="เลื่อนแล้ว">เลื่อนแล้ว</button><button class="small warn" data-pt="'+esc(p.id)+'" data-r="ติดต่อไม่ได้">ติดต่อไม่ได้</button>';
+        return '<div class="pt '+st+'"><div class="t">'+esc(p.time)+'</div><div class="n">HN '+esc(p.hn)+' · '+esc(p.name)+tags+'<br><span class="muted">'+esc(p.clinic)+'</span> · '+tel+'</div><div class="acts">'+acts+'</div></div>';
+      }).join('')+'</div>';
+    }
+    if(!i.done) h+='<div style="padding:6px 12px 10px;text-align:right"><button class="small danger" data-act="cancel">ยกเลิกรายการ Off นี้</button></div>';
+    return h+'</div>';
+  }
+
+  function bindCards(){
+    document.querySelectorAll('.card').forEach(card=>{
+      const id=card.dataset.id;
+      card.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>{
+        const a=b.dataset.act;
+        if(a==='cancel' && !b.dataset.sure){ b.dataset.sure='1'; b.textContent='กดอีกครั้งเพื่อยืนยันยกเลิก'; return; }
+        b.disabled=true;
+        const p=a==='close'?call('offMarkClosed',token,id,false):a==='unclose'?call('offMarkClosed',token,id,true):call('offCancel',token,id);
+        p.then(()=>{ toast(a==='close'?'บันทึกปิดระบบแล้ว':a==='cancel'?'ยกเลิกรายการแล้ว':'ล้างแล้ว'); return refresh(); }).catch(e=>{ b.disabled=false; if(e.message!=='auth') toast(e.message); });
+      });
+      card.querySelectorAll('[data-pt]').forEach(b=>b.onclick=()=>{
+        b.disabled=true;
+        call('offMarkPatient',token,id,b.dataset.pt,b.dataset.r).then(()=>refresh()).catch(e=>{ b.disabled=false; if(e.message!=='auth') toast(e.message); });
+      });
+    });
+  }
+
+  store('pmcOffToken',null); // ค่าจากหน้าเดิม (ชื่อ) ไม่ใช้แล้ว
+  token=load(TOK);
+  if(token) refresh(); else showLogin();
+</script>
+</body>
+</html>
