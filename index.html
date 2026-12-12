@@ -101,10 +101,11 @@
   const TH_M = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
   const TH_D = {'จันทร์':'จ.','อังคาร':'อ.','พุธ':'พ.','พฤหัสบดี':'พฤ.','ศุกร์':'ศ.'};
   const CLS = {'ออกตรวจ':'','ไม่ออกตรวจ':'off','ยังไม่ระบุวัน':'tbd','นัดนอกรอบ':'extra','มีนัด ยังไม่ลงตาราง':''};
-  let start = mondayOf(new Date());
+  let start = thisWeek();
   let last = null;
 
   function mondayOf(d){ const x=new Date(d.getFullYear(),d.getMonth(),d.getDate()); const k=(x.getDay()+6)%7; x.setDate(x.getDate()-k); return x; }
+  function thisWeek(){ const n=new Date(), m=mondayOf(n); if(n.getDay()===6||n.getDay()===0) m.setDate(m.getDate()+7); return m; } // เสาร์-อาทิตย์ ขึ้นสัปดาห์หน้า
   function addDays(d,n){ const x=new Date(d); x.setDate(x.getDate()+n); return x; }
   function iso(d){ const p=n=>(n<10?'0':'')+n; return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate()); }
   function parseIso(s){ const a=s.split('-'); return new Date(+a[0],+a[1]-1,+a[2]); }
@@ -165,7 +166,7 @@
       html+='</div></section>';
     });
     document.getElementById('out').innerHTML = html || '<div class="msg">ไม่มีข้อมูล</div>';
-    document.getElementById('foot').textContent = 'ข้อมูล ณ '+last.generatedAt+' · ตารางอาจเปลี่ยนแปลง กรุณาตรวจสอบกับเจ้าหน้าที่';
+    document.getElementById('foot').textContent = (last.lastImport?'จำนวนนัดจากไฟล์ที่นำเข้าล่าสุด '+last.lastImport+' · ':'')+'ข้อมูล ณ '+last.generatedAt+' · ตารางอาจเปลี่ยนแปลง กรุณาตรวจสอบกับเจ้าหน้าที่';
   }
 
   function sess(label, cls, items, hol){
@@ -182,7 +183,7 @@
 
   document.getElementById('prev').onclick=()=>{ start=addDays(start,-7*weeks()); load(); };
   document.getElementById('next').onclick=()=>{ start=addDays(start, 7*weeks()); load(); };
-  document.getElementById('today').onclick=()=>{ start=mondayOf(new Date()); load(); };
+  document.getElementById('today').onclick=()=>{ start=thisWeek(); load(); };
   document.getElementById('span').onchange=load;
   function save(){ try{ localStorage.setItem('pmcView', JSON.stringify({d:fDoctor.value,c:fClinic.value,w:span.value})); }catch(e){} }
   try{ const p=JSON.parse(localStorage.getItem('pmcView')||'{}');

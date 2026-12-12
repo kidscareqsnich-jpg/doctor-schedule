@@ -296,6 +296,7 @@
   const CLS={'ออกตรวจ':'','วันหยุด':'off','ไม่ออกตรวจ':'off','ยังไม่ระบุวัน':'tbd','นัดนอกรอบ':'extra','มีนัด ยังไม่ลงตาราง':'unlisted'};
   function isoOf(d){ const p=n=>(n<10?'0':'')+n; return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate()); }
   function mondayOf(d){ const x=new Date(d.getFullYear(),d.getMonth(),d.getDate()); x.setDate(x.getDate()-((x.getDay()+6)%7)); return x; }
+  function thisWeek(){ const n=new Date(), m=mondayOf(n); if(n.getDay()===6||n.getDay()===0) m.setDate(m.getDate()+7); return m; } // เสาร์-อาทิตย์ ขึ้นสัปดาห์หน้า
   function addD(d,n){ const x=new Date(d); x.setDate(x.getDate()+n); return x; }
   function thShort(d){ return d.getDate()+' '+TH_M[d.getMonth()]+' '+String(d.getFullYear()+543).slice(2); }
   function clinicKey(n){
@@ -306,7 +307,7 @@
     return s;
   }
   function schedShell(){
-    if(!sched.start) sched.start=mondayOf(new Date());
+    if(!sched.start) sched.start=thisWeek();
     const end=addD(sched.start,sched.weeks*7-3);
     const opts=(list,cur,all)=>'<option value="">'+all+'</option>'+(list||[]).map(x=>'<option'+(x===cur?' selected':'')+'>'+esc(x)+'</option>').join('');
     return '<div class="sbar"><button id="sPrev">◀</button><button id="sToday" class="primary">สัปดาห์นี้</button><button id="sNext">▶</button>'+
@@ -325,7 +326,7 @@
     const move=n=>{ sched.start=addD(sched.start,7*n*sched.weeks); render(); };
     document.getElementById('sPrev').onclick=()=>move(-1);
     document.getElementById('sNext').onclick=()=>move(1);
-    document.getElementById('sToday').onclick=()=>{ sched.start=mondayOf(new Date()); render(); };
+    document.getElementById('sToday').onclick=()=>{ sched.start=thisWeek(); render(); };
     document.getElementById('sSpan').onchange=e=>{ sched.weeks=+e.target.value; render(); };
     document.getElementById('sDoc').onchange=e=>{ sched.fd=e.target.value; drawSched(); };
     document.getElementById('sCl').onchange=e=>{ sched.fc=e.target.value; drawSched(); };
@@ -357,7 +358,7 @@
       });
       return h+'</div>';
     };
-    let h='';
+    let h=sched.last.lastImport?'<div class="muted" style="text-align:center;font-size:12.5px;margin-bottom:8px">จำนวนนัดจากไฟล์ที่นำเข้าล่าสุด '+esc(sched.last.lastImport)+'</div>':'';
     weeks.forEach(w=>{
       const m=parseIso(w.m);
       h+='<section class="week">'+(sched.weeks>1?'<h3>สัปดาห์ '+thShort(m)+' – '+thShort(addD(m,4))+'</h3>':'')+'<div class="grid">';
