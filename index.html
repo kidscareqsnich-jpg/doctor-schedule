@@ -49,6 +49,7 @@
   .item.off{background:var(--red-soft);border-color:#f5c6c0}
   .item.off .c,.item.off .d{text-decoration:line-through;color:#a07b76}
   .item.off .st{color:var(--red)}
+  .item.off .ncount{background:var(--red);color:#fff}
   .item.tbd{background:#fff;border:1px dashed #cfc5b2}
   .item.tbd .st{color:var(--muted)}
   .item.extra{background:#eef5fd;border-color:#cfe1f5}
@@ -92,6 +93,7 @@
 <div class="legend">
   <span><i class="dot" style="background:#faf7f0;border:1px solid #e6d3a3"></i>ออกตรวจ</span>
   <span><i class="dot" style="background:#eef5fd;border:1px solid #cfe1f5"></i>นัดนอกรอบ</span>
+  <span><i class="dot" style="background:#fdecea;border:1px solid #f5c6c0"></i>แพทย์ Off (ไม่ออกตรวจ)</span>
 </div>
 
 <main id="out"><div class="msg">กำลังโหลด…</div></main>
@@ -173,8 +175,8 @@
     let h='<div class="sess"><span class="stag '+cls+'">'+label+'</span>';
     if(!items.length) h+='<div class="none">'+(hol?'วันหยุด':'ไม่มีคลินิก')+'</div>';
     items.forEach(e=>{
-      const st = e.status==='นัดนอกรอบ' ? '<span class="st">นัดนอกรอบ</span>' : '';
-      const note = e.note && e.status!=='นัดนอกรอบ' ? '<span class="st" style="color:#8a7f6e">'+esc(e.note)+'</span>' : '';
+      const st = e.status==='นัดนอกรอบ' ? '<span class="st">นัดนอกรอบ</span>' : e.status==='ไม่ออกตรวจ' ? '<span class="st">ไม่ออกตรวจ (Off)</span>' : '';
+      const note = e.note && e.status!=='นัดนอกรอบ' && e.status!=='ไม่ออกตรวจ' ? '<span class="st" style="color:#8a7f6e">'+esc(e.note)+'</span>' : '';
       const cnt=e.count?'<span class="ncount">'+e.count+' นัด</span>':'';
       h+='<div class="item '+(CLS[e.status]||'')+'"><span class="c">'+esc(e.clinic)+cnt+'</span><span class="d">'+esc(e.doctor)+'</span>'+st+note+'</div>';
     });
